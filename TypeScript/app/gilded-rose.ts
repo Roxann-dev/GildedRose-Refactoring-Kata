@@ -23,52 +23,74 @@ export class GildedRose {
   }
 
   updateQuality() {
-    for (let i = 0; i < this.items.length; i++) {
-      if (this.items[i].name != AGED_BRIE && this.items[i].name != BACKSTAGE_PASSES) {
-        if (this.items[i].quality > 0) {
-          if (this.items[i].name != SULFURAS) {
-            this.items[i].quality = this.items[i].quality - 1
-          }
-        }
-      } else {
-        if (this.items[i].quality < MAX_QUALITY) {
-          this.items[i].quality = this.items[i].quality + 1
-          if (this.items[i].name == BACKSTAGE_PASSES) {
-            if (this.items[i].sellIn < 11) {
-              if (this.items[i].quality < MAX_QUALITY) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
-            if (this.items[i].sellIn < 6) {
-              if (this.items[i].quality < MAX_QUALITY) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
-          }
-        }
-      }
-      if (this.items[i].name != SULFURAS) {
-        this.items[i].sellIn = this.items[i].sellIn - 1;
-      }
-      if (this.items[i].sellIn < 0) {
-        if (this.items[i].name != AGED_BRIE) {
-          if (this.items[i].name != BACKSTAGE_PASSES) {
-            if (this.items[i].quality > 0) {
-              if (this.items[i].name != SULFURAS) {
-                this.items[i].quality = this.items[i].quality - 1
-              }
-            }
-          } else {
-            this.items[i].quality = this.items[i].quality - this.items[i].quality
-          }
-        } else {
-          if (this.items[i].quality < MAX_QUALITY) {
-            this.items[i].quality = this.items[i].quality + 1
-          }
-        }
-      }
+    for (const item of this.items) {
+      this.updateItem(item);
     }
 
     return this.items;
+  }
+
+  private updateItem(item: Item) {
+    if (this.isAgedBrie(item)) {
+      this.updateAgedBrie(item);
+    } else if (this.isBackstagePass(item)) {
+      this.updateBackstagePass(item);
+    } else if (this.isSulfuras(item)) {
+      this.updateSulfuras(item);
+    } else {
+      this.updateNormalItem(item);
+    }
+  }
+
+  private isAgedBrie(item: Item) {
+    return item.name === AGED_BRIE;
+  }
+
+  private isBackstagePass(item: Item) {
+    return item.name === BACKSTAGE_PASSES;
+  }
+
+  private isSulfuras(item: Item) {
+    return item.name === SULFURAS;
+  }
+
+  private updateNormalItem(item: Item) {
+    if (item.quality > 0) {
+      item.quality--;
+    }
+    item.sellIn--;
+    if (item.sellIn < 0 && item.quality > 0) {
+      item.quality--;
+    }
+  }
+
+  private updateAgedBrie(item: Item) {
+    if (item.quality < MAX_QUALITY) {
+      item.quality++;
+    }
+    item.sellIn--;
+    if (item.sellIn < 0 && item.quality < MAX_QUALITY) {
+      item.quality++;
+    }
+  }
+
+  private updateBackstagePass(item: Item) {
+    if (item.quality < MAX_QUALITY) {
+      item.quality++;
+    }
+    if (item.sellIn < 11 && item.quality < MAX_QUALITY) {
+      item.quality++;
+    }
+    if (item.sellIn < 6 && item.quality < MAX_QUALITY) {
+      item.quality++;
+    }
+    item.sellIn--;
+    if (item.sellIn < 0) {
+      item.quality = 0;
+    }
+  }
+
+  private updateSulfuras(item: Item) {
+    // Objet légendaire : ni sa qualité ni sa date de vente ne changent.
   }
 }
