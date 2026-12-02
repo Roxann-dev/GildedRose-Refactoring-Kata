@@ -5,6 +5,8 @@ class GildedRose {
     private static final String SULFURAS = "Sulfuras, Hand of Ragnaros";
     private static final String BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert";
     private static final int MAX_QUALITY = 50;
+    private static final int BACKSTAGE_DOUBLE_QUALITY_DAYS = 10;
+    private static final int BACKSTAGE_TRIPLE_QUALITY_DAYS = 5;
 
     Item[] items;
 
@@ -77,10 +79,10 @@ class GildedRose {
         if (next < MAX_QUALITY) {
             next++;
         }
-        if (sellIn < 11 && next < MAX_QUALITY) {
+        if (sellIn <= BACKSTAGE_DOUBLE_QUALITY_DAYS && next < MAX_QUALITY) {
             next++;
         }
-        if (sellIn < 6 && next < MAX_QUALITY) {
+        if (sellIn <= BACKSTAGE_TRIPLE_QUALITY_DAYS && next < MAX_QUALITY) {
             next++;
         }
         return newSellIn < 0 ? 0 : next;
