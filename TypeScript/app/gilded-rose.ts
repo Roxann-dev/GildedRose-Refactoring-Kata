@@ -2,6 +2,8 @@ const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 const MAX_QUALITY = 50;
+const BACKSTAGE_DOUBLE_QUALITY_DAYS = 10;
+const BACKSTAGE_TRIPLE_QUALITY_DAYS = 5;
 
 export class Item {
   name: string;
@@ -89,10 +91,10 @@ export class GildedRose {
     if (next < MAX_QUALITY) {
       next++;
     }
-    if (sellIn < 11 && next < MAX_QUALITY) {
+    if (sellIn <= BACKSTAGE_DOUBLE_QUALITY_DAYS && next < MAX_QUALITY) {
       next++;
     }
-    if (sellIn < 6 && next < MAX_QUALITY) {
+    if (sellIn <= BACKSTAGE_TRIPLE_QUALITY_DAYS && next < MAX_QUALITY) {
       next++;
     }
     return newSellIn < 0 ? 0 : next;
