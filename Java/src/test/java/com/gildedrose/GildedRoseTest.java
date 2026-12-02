@@ -121,13 +121,13 @@ class GildedRoseTest {
     }
 
     @Test
-    void a_conjured_item_currently_degrades_like_a_normal_item() {
+    void a_conjured_item_loses_two_quality_points_per_day() {
         Item[] items = { new Item("Conjured Mana Cake", 3, 6) };
 
         update(items);
 
         assertEquals(2, items[0].sellIn);
-        assertEquals(5, items[0].quality);
+        assertEquals(4, items[0].quality);
     }
 
     @Test
@@ -201,13 +201,43 @@ class GildedRoseTest {
     }
 
     @Test
-    void a_conjured_item_currently_loses_two_quality_points_after_its_sell_by_date() {
+    void a_conjured_item_loses_four_quality_points_after_its_sell_by_date() {
         Item[] items = { new Item("Conjured Mana Cake", 0, 10) };
 
         update(items);
 
         assertEquals(-1, items[0].sellIn);
-        assertEquals(8, items[0].quality);
+        assertEquals(6, items[0].quality);
+    }
+
+    @Test
+    void a_conjured_item_quality_never_goes_below_zero() {
+        Item[] items = { new Item("Conjured Mana Cake", 5, 1) };
+
+        update(items);
+
+        assertEquals(4, items[0].sellIn);
+        assertEquals(0, items[0].quality);
+    }
+
+    @Test
+    void an_expired_conjured_item_quality_never_goes_below_zero() {
+        Item[] items = { new Item("Conjured Mana Cake", 0, 3) };
+
+        update(items);
+
+        assertEquals(-1, items[0].sellIn);
+        assertEquals(0, items[0].quality);
+    }
+
+    @Test
+    void a_conjured_item_with_negative_quality_is_left_unchanged() {
+        Item[] items = { new Item("Conjured Mana Cake", 5, -1) };
+
+        update(items);
+
+        assertEquals(4, items[0].sellIn);
+        assertEquals(-1, items[0].quality);
     }
 
     @Test

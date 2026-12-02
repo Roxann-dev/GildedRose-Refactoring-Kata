@@ -4,6 +4,7 @@ class GildedRose {
     private static final String AGED_BRIE = "Aged Brie";
     private static final String SULFURAS = "Sulfuras, Hand of Ragnaros";
     private static final String BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert";
+    private static final String CONJURED = "Conjured";
     private static final int MAX_QUALITY = 50;
     private static final int BACKSTAGE_DOUBLE_QUALITY_DAYS = 10;
     private static final int BACKSTAGE_TRIPLE_QUALITY_DAYS = 5;
@@ -37,6 +38,9 @@ class GildedRose {
         if (isBackstagePass(item)) {
             return nextBackstagePassQuality(item.quality, item.sellIn, newSellIn);
         }
+        if (isConjured(item)) {
+            return nextConjuredQuality(item.quality, newSellIn);
+        }
         return nextNormalQuality(item.quality, newSellIn);
     }
 
@@ -52,12 +56,20 @@ class GildedRose {
         return item.name.equals(SULFURAS);
     }
 
+    private boolean isConjured(Item item) {
+        return item.name.startsWith(CONJURED);
+    }
+
     private int nextNormalQuality(int quality, int newSellIn) {
         return decreaseQuality(quality, newSellIn < 0 ? 2 : 1);
     }
 
     private int nextAgedBrieQuality(int quality, int newSellIn) {
         return increaseQuality(quality, newSellIn < 0 ? 2 : 1);
+    }
+
+    private int nextConjuredQuality(int quality, int newSellIn) {
+        return decreaseQuality(quality, newSellIn < 0 ? 4 : 2);
     }
 
     private int nextBackstagePassQuality(int quality, int sellIn, int newSellIn) {
