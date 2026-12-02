@@ -53,38 +53,35 @@ class GildedRose {
     }
 
     private int nextNormalQuality(int quality, int newSellIn) {
-        int next = quality;
-        if (next > 0) {
-            next--;
-        }
-        if (newSellIn < 0 && next > 0) {
-            next--;
-        }
-        return next;
+        return decreaseQuality(quality, newSellIn < 0 ? 2 : 1);
     }
 
     private int nextAgedBrieQuality(int quality, int newSellIn) {
-        int next = quality;
-        if (next < MAX_QUALITY) {
-            next++;
-        }
-        if (newSellIn < 0 && next < MAX_QUALITY) {
-            next++;
-        }
-        return next;
+        return increaseQuality(quality, newSellIn < 0 ? 2 : 1);
     }
 
     private int nextBackstagePassQuality(int quality, int sellIn, int newSellIn) {
-        int next = quality;
-        if (next < MAX_QUALITY) {
-            next++;
+        int gained = 1;
+        if (sellIn <= BACKSTAGE_DOUBLE_QUALITY_DAYS) {
+            gained++;
         }
-        if (sellIn <= BACKSTAGE_DOUBLE_QUALITY_DAYS && next < MAX_QUALITY) {
-            next++;
+        if (sellIn <= BACKSTAGE_TRIPLE_QUALITY_DAYS) {
+            gained++;
         }
-        if (sellIn <= BACKSTAGE_TRIPLE_QUALITY_DAYS && next < MAX_QUALITY) {
-            next++;
+        return newSellIn < 0 ? 0 : increaseQuality(quality, gained);
+    }
+
+    private int increaseQuality(int quality, int points) {
+        if (quality >= MAX_QUALITY) {
+            return quality;
         }
-        return newSellIn < 0 ? 0 : next;
+        return Math.min(MAX_QUALITY, quality + points);
+    }
+
+    private int decreaseQuality(int quality, int points) {
+        if (quality <= 0) {
+            return quality;
+        }
+        return Math.max(0, quality - points);
     }
 }
