@@ -31,15 +31,23 @@ export class GildedRose {
   }
 
   private updateItem(item: Item) {
-    if (this.isAgedBrie(item)) {
-      this.updateAgedBrie(item);
-    } else if (this.isBackstagePass(item)) {
-      this.updateBackstagePass(item);
-    } else if (this.isSulfuras(item)) {
-      this.updateSulfuras(item);
-    } else {
-      this.updateNormalItem(item);
+    if (this.isSulfuras(item)) {
+      return;
     }
+    const newSellIn = item.sellIn - 1;
+    const newQuality = this.nextQuality(item, newSellIn);
+    item.sellIn = newSellIn;
+    item.quality = newQuality;
+  }
+
+  private nextQuality(item: Item, newSellIn: number) {
+    if (this.isAgedBrie(item)) {
+      return this.nextAgedBrieQuality(item.quality, newSellIn);
+    }
+    if (this.isBackstagePass(item)) {
+      return this.nextBackstagePassQuality(item.quality, item.sellIn, newSellIn);
+    }
+    return this.nextNormalQuality(item.quality, newSellIn);
   }
 
   private isAgedBrie(item: Item) {
@@ -54,43 +62,39 @@ export class GildedRose {
     return item.name === SULFURAS;
   }
 
-  private updateNormalItem(item: Item) {
-    if (item.quality > 0) {
-      item.quality--;
+  private nextNormalQuality(quality: number, newSellIn: number) {
+    let next = quality;
+    if (next > 0) {
+      next--;
     }
-    item.sellIn--;
-    if (item.sellIn < 0 && item.quality > 0) {
-      item.quality--;
+    if (newSellIn < 0 && next > 0) {
+      next--;
     }
+    return next;
   }
 
-  private updateAgedBrie(item: Item) {
-    if (item.quality < MAX_QUALITY) {
-      item.quality++;
+  private nextAgedBrieQuality(quality: number, newSellIn: number) {
+    let next = quality;
+    if (next < MAX_QUALITY) {
+      next++;
     }
-    item.sellIn--;
-    if (item.sellIn < 0 && item.quality < MAX_QUALITY) {
-      item.quality++;
+    if (newSellIn < 0 && next < MAX_QUALITY) {
+      next++;
     }
+    return next;
   }
 
-  private updateBackstagePass(item: Item) {
-    if (item.quality < MAX_QUALITY) {
-      item.quality++;
+  private nextBackstagePassQuality(quality: number, sellIn: number, newSellIn: number) {
+    let next = quality;
+    if (next < MAX_QUALITY) {
+      next++;
     }
-    if (item.sellIn < 11 && item.quality < MAX_QUALITY) {
-      item.quality++;
+    if (sellIn < 11 && next < MAX_QUALITY) {
+      next++;
     }
-    if (item.sellIn < 6 && item.quality < MAX_QUALITY) {
-      item.quality++;
+    if (sellIn < 6 && next < MAX_QUALITY) {
+      next++;
     }
-    item.sellIn--;
-    if (item.sellIn < 0) {
-      item.quality = 0;
-    }
-  }
-
-  private updateSulfuras(item: Item) {
-    // Objet légendaire : ni sa qualité ni sa date de vente ne changent.
+    return newSellIn < 0 ? 0 : next;
   }
 }
