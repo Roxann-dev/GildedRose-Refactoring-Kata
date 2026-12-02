@@ -10,6 +10,8 @@ final class GildedRose
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
     private const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
     private const MAX_QUALITY = 50;
+    private const BACKSTAGE_DOUBLE_QUALITY_DAYS = 10;
+    private const BACKSTAGE_TRIPLE_QUALITY_DAYS = 5;
 
     /**
      * @param Item[] $items
@@ -94,10 +96,10 @@ final class GildedRose
         if ($next < self::MAX_QUALITY) {
             $next = $next + 1;
         }
-        if ($sellIn < 11 && $next < self::MAX_QUALITY) {
+        if ($sellIn <= self::BACKSTAGE_DOUBLE_QUALITY_DAYS && $next < self::MAX_QUALITY) {
             $next = $next + 1;
         }
-        if ($sellIn < 6 && $next < self::MAX_QUALITY) {
+        if ($sellIn <= self::BACKSTAGE_TRIPLE_QUALITY_DAYS && $next < self::MAX_QUALITY) {
             $next = $next + 1;
         }
         return $newSellIn < 0 ? 0 : $next;
