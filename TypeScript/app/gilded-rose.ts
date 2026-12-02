@@ -65,38 +65,35 @@ export class GildedRose {
   }
 
   private nextNormalQuality(quality: number, newSellIn: number) {
-    let next = quality;
-    if (next > 0) {
-      next--;
-    }
-    if (newSellIn < 0 && next > 0) {
-      next--;
-    }
-    return next;
+    return this.decreaseQuality(quality, newSellIn < 0 ? 2 : 1);
   }
 
   private nextAgedBrieQuality(quality: number, newSellIn: number) {
-    let next = quality;
-    if (next < MAX_QUALITY) {
-      next++;
-    }
-    if (newSellIn < 0 && next < MAX_QUALITY) {
-      next++;
-    }
-    return next;
+    return this.increaseQuality(quality, newSellIn < 0 ? 2 : 1);
   }
 
   private nextBackstagePassQuality(quality: number, sellIn: number, newSellIn: number) {
-    let next = quality;
-    if (next < MAX_QUALITY) {
-      next++;
+    let gained = 1;
+    if (sellIn <= BACKSTAGE_DOUBLE_QUALITY_DAYS) {
+      gained++;
     }
-    if (sellIn <= BACKSTAGE_DOUBLE_QUALITY_DAYS && next < MAX_QUALITY) {
-      next++;
+    if (sellIn <= BACKSTAGE_TRIPLE_QUALITY_DAYS) {
+      gained++;
     }
-    if (sellIn <= BACKSTAGE_TRIPLE_QUALITY_DAYS && next < MAX_QUALITY) {
-      next++;
+    return newSellIn < 0 ? 0 : this.increaseQuality(quality, gained);
+  }
+
+  private increaseQuality(quality: number, points: number) {
+    if (quality >= MAX_QUALITY) {
+      return quality;
     }
-    return newSellIn < 0 ? 0 : next;
+    return Math.min(MAX_QUALITY, quality + points);
+  }
+
+  private decreaseQuality(quality: number, points: number) {
+    if (quality <= 0) {
+      return quality;
+    }
+    return Math.max(0, quality - points);
   }
 }
