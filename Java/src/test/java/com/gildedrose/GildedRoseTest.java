@@ -238,6 +238,36 @@ class GildedRoseTest {
         assertEquals(80, items[2].quality);
     }
 
+    @Test
+    void aged_brie_above_max_quality_is_left_unchanged() {
+        Item[] items = { new Item(AGED_BRIE, 2, 51) };
+
+        update(items);
+
+        assertEquals(1, items[0].sellIn);
+        assertEquals(51, items[0].quality);
+    }
+
+    @Test
+    void a_backstage_pass_above_max_quality_is_left_unchanged() {
+        Item[] items = { new Item(BACKSTAGE_PASSES, 5, 51) };
+
+        update(items);
+
+        assertEquals(4, items[0].sellIn);
+        assertEquals(51, items[0].quality);
+    }
+
+    @Test
+    void a_normal_item_with_negative_quality_is_left_unchanged() {
+        Item[] items = { new Item("foo", 5, -1) };
+
+        update(items);
+
+        assertEquals(4, items[0].sellIn);
+        assertEquals(-1, items[0].quality);
+    }
+
     private static void update(Item[] items) {
         new GildedRose(items).updateQuality();
     }
