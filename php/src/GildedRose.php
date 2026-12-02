@@ -12,6 +12,7 @@ final class GildedRose
     private const MAX_QUALITY = 50;
     private const BACKSTAGE_DOUBLE_QUALITY_DAYS = 10;
     private const BACKSTAGE_TRIPLE_QUALITY_DAYS = 5;
+    private const CONJURED = 'Conjured';
 
     /**
      * @param Item[] $items
@@ -48,6 +49,9 @@ final class GildedRose
         if ($this->isBackstagePass($item)) {
             return $this->nextBackstagePassQuality($item->quality, $item->sellIn, $newSellIn);
         }
+        if ($this->isConjured($item)) {
+            return $this->nextConjuredQuality($item->quality, $newSellIn);
+        }
         return $this->nextNormalQuality($item->quality, $newSellIn);
     }
 
@@ -64,6 +68,16 @@ final class GildedRose
     private function isSulfuras(Item $item): bool
     {
         return $item->name === self::SULFURAS;
+    }
+
+    private function isConjured(Item $item): bool
+    {
+        return str_starts_with($item->name, self::CONJURED);
+    }
+
+    private function nextConjuredQuality(int $quality, int $newSellIn): int
+    {
+        return $this->decreaseQuality($quality, $newSellIn < 0 ? 4 : 2);
     }
 
     private function nextNormalQuality(int $quality, int $newSellIn): int

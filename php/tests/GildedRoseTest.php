@@ -154,14 +154,14 @@ class GildedRoseTest extends TestCase
         $this->assertSame(0, $items[0]->quality);
     }
 
-    public function testAConjuredItemCurrentlyDegradesLikeANormalItem(): void
+    public function testAConjuredItemLosesTwoQualityPointsPerDay(): void
     {
         $items = [new Item('Conjured Mana Cake', 3, 6)];
 
         $this->update($items);
 
         $this->assertSame(2, $items[0]->sellIn);
-        $this->assertSame(5, $items[0]->quality);
+        $this->assertSame(4, $items[0]->quality);
     }
 
     public function testAgedBrieAtMaxQualityStaysAtFifty(): void
@@ -234,14 +234,44 @@ class GildedRoseTest extends TestCase
         $this->assertSame(80, $items[0]->quality);
     }
 
-    public function testAConjuredItemCurrentlyLosesTwoQualityPointsAfterItsSellByDate(): void
+    public function testAConjuredItemLosesFourQualityPointsAfterItsSellByDate(): void
     {
         $items = [new Item('Conjured Mana Cake', 0, 10)];
 
         $this->update($items);
 
         $this->assertSame(-1, $items[0]->sellIn);
-        $this->assertSame(8, $items[0]->quality);
+        $this->assertSame(6, $items[0]->quality);
+    }
+
+    public function testAConjuredItemQualityNeverGoesBelowZero(): void
+    {
+        $items = [new Item('Conjured Mana Cake', 5, 1)];
+
+        $this->update($items);
+
+        $this->assertSame(4, $items[0]->sellIn);
+        $this->assertSame(0, $items[0]->quality);
+    }
+
+    public function testAnExpiredConjuredItemQualityNeverGoesBelowZero(): void
+    {
+        $items = [new Item('Conjured Mana Cake', 0, 3)];
+
+        $this->update($items);
+
+        $this->assertSame(-1, $items[0]->sellIn);
+        $this->assertSame(0, $items[0]->quality);
+    }
+
+    public function testAConjuredItemWithNegativeQualityIsLeftUnchanged(): void
+    {
+        $items = [new Item('Conjured Mana Cake', 5, -1)];
+
+        $this->update($items);
+
+        $this->assertSame(4, $items[0]->sellIn);
+        $this->assertSame(-1, $items[0]->quality);
     }
 
     public function testANormalItemAtMaxQualityLosesOneQualityPoint(): void
