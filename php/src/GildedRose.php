@@ -68,40 +68,39 @@ final class GildedRose
 
     private function nextNormalQuality(int $quality, int $newSellIn): int
     {
-        $next = $quality;
-        if ($next > 0) {
-            $next = $next - 1;
-        }
-        if ($newSellIn < 0 && $next > 0) {
-            $next = $next - 1;
-        }
-        return $next;
+        return $this->decreaseQuality($quality, $newSellIn < 0 ? 2 : 1);
     }
 
     private function nextAgedBrieQuality(int $quality, int $newSellIn): int
     {
-        $next = $quality;
-        if ($next < self::MAX_QUALITY) {
-            $next = $next + 1;
-        }
-        if ($newSellIn < 0 && $next < self::MAX_QUALITY) {
-            $next = $next + 1;
-        }
-        return $next;
+        return $this->increaseQuality($quality, $newSellIn < 0 ? 2 : 1);
     }
 
     private function nextBackstagePassQuality(int $quality, int $sellIn, int $newSellIn): int
     {
-        $next = $quality;
-        if ($next < self::MAX_QUALITY) {
-            $next = $next + 1;
+        $gained = 1;
+        if ($sellIn <= self::BACKSTAGE_DOUBLE_QUALITY_DAYS) {
+            $gained = $gained + 1;
         }
-        if ($sellIn <= self::BACKSTAGE_DOUBLE_QUALITY_DAYS && $next < self::MAX_QUALITY) {
-            $next = $next + 1;
+        if ($sellIn <= self::BACKSTAGE_TRIPLE_QUALITY_DAYS) {
+            $gained = $gained + 1;
         }
-        if ($sellIn <= self::BACKSTAGE_TRIPLE_QUALITY_DAYS && $next < self::MAX_QUALITY) {
-            $next = $next + 1;
+        return $newSellIn < 0 ? 0 : $this->increaseQuality($quality, $gained);
+    }
+
+    private function increaseQuality(int $quality, int $points): int
+    {
+        if ($quality >= self::MAX_QUALITY) {
+            return $quality;
         }
-        return $newSellIn < 0 ? 0 : $next;
+        return min(self::MAX_QUALITY, $quality + $points);
+    }
+
+    private function decreaseQuality(int $quality, int $points): int
+    {
+        if ($quality <= 0) {
+            return $quality;
+        }
+        return max(0, $quality - $points);
     }
 }
