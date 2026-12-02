@@ -19,15 +19,23 @@ class GildedRose {
     }
 
     private void updateItem(Item item) {
-        if (isAgedBrie(item)) {
-            updateAgedBrie(item);
-        } else if (isBackstagePass(item)) {
-            updateBackstagePass(item);
-        } else if (isSulfuras(item)) {
-            updateSulfuras(item);
-        } else {
-            updateNormalItem(item);
+        if (isSulfuras(item)) {
+            return;
         }
+        int newSellIn = item.sellIn - 1;
+        int newQuality = nextQuality(item, newSellIn);
+        item.sellIn = newSellIn;
+        item.quality = newQuality;
+    }
+
+    private int nextQuality(Item item, int newSellIn) {
+        if (isAgedBrie(item)) {
+            return nextAgedBrieQuality(item.quality, newSellIn);
+        }
+        if (isBackstagePass(item)) {
+            return nextBackstagePassQuality(item.quality, item.sellIn, newSellIn);
+        }
+        return nextNormalQuality(item.quality, newSellIn);
     }
 
     private boolean isAgedBrie(Item item) {
@@ -42,43 +50,39 @@ class GildedRose {
         return item.name.equals(SULFURAS);
     }
 
-    private void updateNormalItem(Item item) {
-        if (item.quality > 0) {
-            item.quality--;
+    private int nextNormalQuality(int quality, int newSellIn) {
+        int next = quality;
+        if (next > 0) {
+            next--;
         }
-        item.sellIn--;
-        if (item.sellIn < 0 && item.quality > 0) {
-            item.quality--;
+        if (newSellIn < 0 && next > 0) {
+            next--;
         }
+        return next;
     }
 
-    private void updateAgedBrie(Item item) {
-        if (item.quality < MAX_QUALITY) {
-            item.quality++;
+    private int nextAgedBrieQuality(int quality, int newSellIn) {
+        int next = quality;
+        if (next < MAX_QUALITY) {
+            next++;
         }
-        item.sellIn--;
-        if (item.sellIn < 0 && item.quality < MAX_QUALITY) {
-            item.quality++;
+        if (newSellIn < 0 && next < MAX_QUALITY) {
+            next++;
         }
+        return next;
     }
 
-    private void updateBackstagePass(Item item) {
-        if (item.quality < MAX_QUALITY) {
-            item.quality++;
+    private int nextBackstagePassQuality(int quality, int sellIn, int newSellIn) {
+        int next = quality;
+        if (next < MAX_QUALITY) {
+            next++;
         }
-        if (item.sellIn < 11 && item.quality < MAX_QUALITY) {
-            item.quality++;
+        if (sellIn < 11 && next < MAX_QUALITY) {
+            next++;
         }
-        if (item.sellIn < 6 && item.quality < MAX_QUALITY) {
-            item.quality++;
+        if (sellIn < 6 && next < MAX_QUALITY) {
+            next++;
         }
-        item.sellIn--;
-        if (item.sellIn < 0) {
-            item.quality = 0;
-        }
-    }
-
-    private void updateSulfuras(Item item) {
-        // Objet légendaire : ni sa qualité ni sa date de vente ne changent.
+        return newSellIn < 0 ? 0 : next;
     }
 }
