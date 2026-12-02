@@ -4,6 +4,7 @@ const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 const MAX_QUALITY = 50;
 const BACKSTAGE_DOUBLE_QUALITY_DAYS = 10;
 const BACKSTAGE_TRIPLE_QUALITY_DAYS = 5;
+const CONJURED = 'Conjured';
 
 export class Item {
   name: string;
@@ -49,6 +50,9 @@ export class GildedRose {
     if (this.isBackstagePass(item)) {
       return this.nextBackstagePassQuality(item.quality, item.sellIn, newSellIn);
     }
+    if (this.isConjured(item)) {
+      return this.nextConjuredQuality(item.quality, newSellIn);
+    }
     return this.nextNormalQuality(item.quality, newSellIn);
   }
 
@@ -62,6 +66,14 @@ export class GildedRose {
 
   private isSulfuras(item: Item) {
     return item.name === SULFURAS;
+  }
+
+  private isConjured(item: Item) {
+    return item.name.startsWith(CONJURED);
+  }
+
+  private nextConjuredQuality(quality: number, newSellIn: number) {
+    return this.decreaseQuality(quality, newSellIn < 0 ? 4 : 2);
   }
 
   private nextNormalQuality(quality: number, newSellIn: number) {

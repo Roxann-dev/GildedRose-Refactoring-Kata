@@ -107,11 +107,11 @@ describe('Gilded Rose', () => {
     expect(items[0].quality).toBe(0);
   });
 
-  it('a conjured item currently degrades like a normal item', () => {
+  it('a conjured item loses two quality points per day', () => {
     const items = update([new Item('Conjured Mana Cake', 3, 6)]);
 
     expect(items[0].sellIn).toBe(2);
-    expect(items[0].quality).toBe(5);
+    expect(items[0].quality).toBe(4);
   });
 
   it('aged brie at max quality stays at fifty', () => {
@@ -163,11 +163,32 @@ describe('Gilded Rose', () => {
     expect(items[0].quality).toBe(80);
   });
 
-  it('a conjured item currently loses two quality points after its sell by date', () => {
+  it('a conjured item loses four quality points after its sell by date', () => {
     const items = update([new Item('Conjured Mana Cake', 0, 10)]);
 
     expect(items[0].sellIn).toBe(-1);
-    expect(items[0].quality).toBe(8);
+    expect(items[0].quality).toBe(6);
+  });
+
+  it('a conjured item quality never goes below zero', () => {
+    const items = update([new Item('Conjured Mana Cake', 5, 1)]);
+
+    expect(items[0].sellIn).toBe(4);
+    expect(items[0].quality).toBe(0);
+  });
+
+  it('an expired conjured item quality never goes below zero', () => {
+    const items = update([new Item('Conjured Mana Cake', 0, 3)]);
+
+    expect(items[0].sellIn).toBe(-1);
+    expect(items[0].quality).toBe(0);
+  });
+
+  it('a conjured item with negative quality is left unchanged', () => {
+    const items = update([new Item('Conjured Mana Cake', 5, -1)]);
+
+    expect(items[0].sellIn).toBe(4);
+    expect(items[0].quality).toBe(-1);
   });
 
   it('a normal item at max quality loses one quality point', () => {
