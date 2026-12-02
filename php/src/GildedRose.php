@@ -28,15 +28,25 @@ final class GildedRose
 
     private function updateItem(Item $item): void
     {
-        if ($this->isAgedBrie($item)) {
-            $this->updateAgedBrie($item);
-        } elseif ($this->isBackstagePass($item)) {
-            $this->updateBackstagePass($item);
-        } elseif ($this->isSulfuras($item)) {
-            $this->updateSulfuras($item);
-        } else {
-            $this->updateNormalItem($item);
+        if ($this->isSulfuras($item)) {
+            return;
         }
+
+        $newSellIn = $item->sellIn - 1;
+        $newQuality = $this->nextQuality($item, $newSellIn);
+        $item->sellIn = $newSellIn;
+        $item->quality = $newQuality;
+    }
+
+    private function nextQuality(Item $item, int $newSellIn): int
+    {
+        if ($this->isAgedBrie($item)) {
+            return $this->nextAgedBrieQuality($item->quality, $newSellIn);
+        }
+        if ($this->isBackstagePass($item)) {
+            return $this->nextBackstagePassQuality($item->quality, $item->sellIn, $newSellIn);
+        }
+        return $this->nextNormalQuality($item->quality, $newSellIn);
     }
 
     private function isAgedBrie(Item $item): bool
@@ -54,47 +64,42 @@ final class GildedRose
         return $item->name === self::SULFURAS;
     }
 
-    private function updateNormalItem(Item $item): void
+    private function nextNormalQuality(int $quality, int $newSellIn): int
     {
-        if ($item->quality > 0) {
-            $item->quality = $item->quality - 1;
+        $next = $quality;
+        if ($next > 0) {
+            $next = $next - 1;
         }
-        $item->sellIn = $item->sellIn - 1;
-        if ($item->sellIn < 0 && $item->quality > 0) {
-            $item->quality = $item->quality - 1;
+        if ($newSellIn < 0 && $next > 0) {
+            $next = $next - 1;
         }
+        return $next;
     }
 
-    private function updateAgedBrie(Item $item): void
+    private function nextAgedBrieQuality(int $quality, int $newSellIn): int
     {
-        if ($item->quality < self::MAX_QUALITY) {
-            $item->quality = $item->quality + 1;
+        $next = $quality;
+        if ($next < self::MAX_QUALITY) {
+            $next = $next + 1;
         }
-        $item->sellIn = $item->sellIn - 1;
-        if ($item->sellIn < 0 && $item->quality < self::MAX_QUALITY) {
-            $item->quality = $item->quality + 1;
+        if ($newSellIn < 0 && $next < self::MAX_QUALITY) {
+            $next = $next + 1;
         }
+        return $next;
     }
 
-    private function updateBackstagePass(Item $item): void
+    private function nextBackstagePassQuality(int $quality, int $sellIn, int $newSellIn): int
     {
-        if ($item->quality < self::MAX_QUALITY) {
-            $item->quality = $item->quality + 1;
+        $next = $quality;
+        if ($next < self::MAX_QUALITY) {
+            $next = $next + 1;
         }
-        if ($item->sellIn < 11 && $item->quality < self::MAX_QUALITY) {
-            $item->quality = $item->quality + 1;
+        if ($sellIn < 11 && $next < self::MAX_QUALITY) {
+            $next = $next + 1;
         }
-        if ($item->sellIn < 6 && $item->quality < self::MAX_QUALITY) {
-            $item->quality = $item->quality + 1;
+        if ($sellIn < 6 && $next < self::MAX_QUALITY) {
+            $next = $next + 1;
         }
-        $item->sellIn = $item->sellIn - 1;
-        if ($item->sellIn < 0) {
-            $item->quality = 0;
-        }
-    }
-
-    private function updateSulfuras(Item $item): void
-    {
-        // Objet légendaire : ni sa qualité ni sa date de vente ne changent.
+        return $newSellIn < 0 ? 0 : $next;
     }
 }
